@@ -17,15 +17,21 @@ hand_angle = st.sidebar.slider("Ruch prawej ręki bałwana (Kąt)", min_value=-3
 # 3. Ruszanie wąsem
 moustache_tilt = st.sidebar.slider("Ruch wąsów Mikołaja (Wysokość)", min_value=-0.3, max_value=0.3, value=0.0, step=0.05)
 
+# 4. Pokazywanie prezentów (NOWOŚĆ)
+show_gifts = st.sidebar.checkbox("Pokaż prezenty", value=True)
+
+# 5. Ruszanie spadającymi gwiazdami / śniegiem (NOWOŚĆ)
+snow_drift = st.sidebar.slider("Kierunek i siła wiatru (Spadanie gwiazd)", min_value=-1.5, max_value=1.5, value=-0.3, step=0.1)
+
 # --- Funkcja rysująca ---
-def draw_holiday_scene(santa_color, hand_angle, moustache_tilt):
+def draw_holiday_scene(santa_color, hand_angle, moustache_tilt, show_gifts, snow_drift):
     fig, ax = plt.subplots(figsize=(8, 8))
 
     # Tło (nocne niebo)
     ax.set_facecolor('#1a1a3a')
     fig.patch.set_facecolor('#1a1a3a')
 
-    # Ruchome śnieżynki w tle
+    # Ruchome śnieżynki w tle (zależne od suwaka snow_drift)
     np.random.seed(42)
     x_snow = np.random.uniform(-10, 10, 60)
     y_snow = np.random.uniform(-10, 10, 60)
@@ -33,7 +39,8 @@ def draw_holiday_scene(santa_color, hand_angle, moustache_tilt):
 
     # Rysowanie śnieżynek
     for x, y, size in zip(x_snow, y_snow, snow_sizes):
-        ax.plot([x, x - 0.3], [y, y + 0.5], color='white', alpha=0.3, linewidth=size/20)
+        # Zastosowanie przesunięcia wiatru (snow_drift) do trajektorii spadania
+        ax.plot([x, x + snow_drift], [y, y + 0.5], color='white', alpha=0.3, linewidth=size/20)
         ax.scatter(x, y, color='white', s=size, alpha=0.9, edgecolors='none')
 
     # Funkcja do rysowania gwiazd
@@ -67,39 +74,40 @@ def draw_holiday_scene(santa_color, hand_angle, moustache_tilt):
     # Trawnik/Ziemia
     grass = plt.Rectangle((-10, -10), 20, 1.2, color='#1e4620', zorder=1)
     ax.add_patch(grass)
-    snow_drift = plt.Rectangle((-10, -8.9), 20, 0.1, color='#ffffff', alpha=0.7, zorder=1)
-    ax.add_patch(snow_drift)
+    snow_drift_ground = plt.Rectangle((-10, -8.9), 20, 0.1, color='#ffffff', alpha=0.7, zorder=1)
+    ax.add_patch(snow_drift_ground)
 
-    # Prezenty
-    gift1 = plt.Rectangle((-7.5, -8.8), 2.2, 1.8, color='#3498db', zorder=2)
-    ax.add_patch(gift1)
-    ax.plot([-6.4, -6.4], [-8.8, -7.0], color='#e74c3c', linewidth=4, zorder=3)
-    ax.plot([-7.5, -5.3], [-7.9, -7.9], color='#e74c3c', linewidth=4, zorder=3)
-    ax.scatter([-6.4], [-7.0], color='#e74c3c', s=150, marker='8', zorder=4)
+    # Warunkowe rysowanie prezentów
+    if show_gifts:
+        gift1 = plt.Rectangle((-7.5, -8.8), 2.2, 1.8, color='#3498db', zorder=2)
+        ax.add_patch(gift1)
+        ax.plot([-6.4, -6.4], [-8.8, -7.0], color='#e74c3c', linewidth=4, zorder=3)
+        ax.plot([-7.5, -5.3], [-7.9, -7.9], color='#e74c3c', linewidth=4, zorder=3)
+        ax.scatter([-6.4], [-7.0], color='#e74c3c', s=150, marker='8', zorder=4)
 
-    gift2 = plt.Rectangle((-5.0, -8.8), 1.6, 1.3, color='#2ecc71', zorder=2)
-    ax.add_patch(gift2)
-    ax.plot([-4.2, -4.2], [-8.8, -7.5], color='#f1c40f', linewidth=3, zorder=3)
-    ax.plot([-5.0, -3.4], [-8.15, -8.15], color='#f1c40f', linewidth=3, zorder=3)
-    ax.scatter([-4.2], [-7.5], color='#f1c40f', s=100, marker='8', zorder=4)
+        gift2 = plt.Rectangle((-5.0, -8.8), 1.6, 1.3, color='#2ecc71', zorder=2)
+        ax.add_patch(gift2)
+        ax.plot([-4.2, -4.2], [-8.8, -7.5], color='#f1c40f', linewidth=3, zorder=3)
+        ax.plot([-5.0, -3.4], [-8.15, -8.15], color='#f1c40f', linewidth=3, zorder=3)
+        ax.scatter([-4.2], [-7.5], color='#f1c40f', s=100, marker='8', zorder=4)
 
-    gift3 = plt.Rectangle((-7.0, -7.0), 1.2, 1.0, angle=-10, color='#9b59b6', zorder=3)
-    ax.add_patch(gift3)
-    ax.scatter([-6.5], [-6.4], color='#f1c40f', s=80, marker='*', zorder=4)
+        gift3 = plt.Rectangle((-7.0, -7.0), 1.2, 1.0, angle=-10, color='#9b59b6', zorder=3)
+        ax.add_patch(gift3)
+        ax.scatter([-6.5], [-6.4], color='#f1c40f', s=80, marker='*', zorder=4)
 
-    gift4 = plt.Rectangle((-8.8, -8.8), 1.1, 1.5, color='#e67e22', zorder=2)
-    ax.add_patch(gift4)
-    ax.plot([-8.25, -8.25], [-8.8, -7.3], color='#2980b9', linewidth=3, zorder=3)
-    ax.scatter([-8.25], [-7.3], color='#2980b9', s=60, marker='o', zorder=4)
+        gift4 = plt.Rectangle((-8.8, -8.8), 1.1, 1.5, color='#e67e22', zorder=2)
+        ax.add_patch(gift4)
+        ax.plot([-8.25, -8.25], [-8.8, -7.3], color='#2980b9', linewidth=3, zorder=3)
+        ax.scatter([-8.25], [-7.3], color='#2980b9', s=60, marker='o', zorder=4)
 
-    gift5 = plt.Rectangle((-6.0, -7.1), 1.8, 0.8, angle=8, color='#f1c40f', zorder=3)
-    ax.add_patch(gift5)
-    ax.plot([-5.1, -5.25], [-7.0, -6.0], color='#e74c3c', linewidth=2, zorder=4)
-    ax.scatter([-5.15], [-6.0], color='#e74c3c', s=50, marker='X', zorder=5)
+        gift5 = plt.Rectangle((-6.0, -7.1), 1.8, 0.8, angle=8, color='#f1c40f', zorder=3)
+        ax.add_patch(gift5)
+        ax.plot([-5.1, -5.25], [-7.0, -6.0], color='#e74c3c', linewidth=2, zorder=4)
+        ax.scatter([-5.15], [-6.0], color='#e74c3c', s=50, marker='X', zorder=5)
 
-    gift6 = plt.Rectangle((-7.8, -5.8), 0.8, 0.8, angle=5, color='#e74c3c', zorder=4)
-    ax.add_patch(gift6)
-    ax.scatter([-7.4], [-5.0], color='#ffffff', s=40, marker='p', zorder=5)
+        gift6 = plt.Rectangle((-7.8, -5.8), 0.8, 0.8, angle=5, color='#e74c3c', zorder=4)
+        ax.add_patch(gift6)
+        ax.scatter([-7.4], [-5.0], color='#ffffff', s=40, marker='p', zorder=5)
 
     # Bałwan
     snowball_bottom = plt.Circle((5.5, -7.5), 1.5, facecolor='#ffffff', edgecolor='#e2ebf0', linewidth=1.5, zorder=2)
@@ -154,7 +162,7 @@ def draw_holiday_scene(santa_color, hand_angle, moustache_tilt):
     boot_r = plt.Rectangle((0.5, -9.4), 1.4, 0.5, color='#111111', zorder=3)
     ax.add_patch(boot_r)
 
-    # Płaszcz (dynamiczny kolor)
+    # Płaszcz
     coat_x = [-4, 0, 4, -4]
     coat_y = [-8, 2, -8, -8]
     ax.fill(coat_x, coat_y, color=santa_color, edgecolor='#b21818', linewidth=2, zorder=2)
@@ -201,13 +209,13 @@ def draw_holiday_scene(santa_color, hand_angle, moustache_tilt):
     nose = plt.Circle((0, 0.6), 0.22, color='#e74c3c', zorder=5)
     ax.add_patch(nose)
 
-    # Dynamiczne wąsy (zależne od suwaka)
+    # Dynamiczne wąsy
     moustache_l = plt.Polygon([[-0.8, 0.3 + moustache_tilt], [0, 0.5], [-0.1, 0.1]], color='white', zorder=5)
     moustache_r = plt.Polygon([[0.8, 0.3 + moustache_tilt], [0, 0.5], [0.1, 0.1]], color='white', zorder=5)
     ax.add_patch(moustache_l)
     ax.add_patch(moustache_r)
 
-    # Czapka (dynamiczny kolor)
+    # Czapka
     hat_x = [-1.3, 0, 1.3]
     hat_y = [1.8, 4.5, 1.8]
     ax.fill(hat_x, hat_y, color=santa_color, zorder=3)
@@ -231,5 +239,5 @@ def draw_holiday_scene(santa_color, hand_angle, moustache_tilt):
     return fig
 
 # Generowanie i renderowanie wykresu
-fig = draw_holiday_scene(santa_color, hand_angle, moustache_tilt)
+fig = draw_holiday_scene(santa_color, hand_angle, moustache_tilt, show_gifts, snow_drift)
 st.pyplot(fig)
